@@ -27,7 +27,7 @@ jobs:
         # see https://hub.docker.com/_/eclipse-temurin/tags
         java:
           - '25.0.5.1_2-jdk-noble'
-          - '8u512-b09-jdk-noble'
+          - '8u514-b01-jdk-noble'
         directory:
           - env
           - build

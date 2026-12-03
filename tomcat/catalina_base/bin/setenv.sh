@@ -1,6 +1,8 @@
 #! /bin/bash
 
 CLASSPATH=
+
+JAVA_MAJOR_VERSION=$(java -version 2>&1 | awk -F[\".] '/version/ {print ($2 == 1 ? $3 : $2)}')
 LANG=nl
 LC_ALL=nl_NL.iso88591
 LC_CTYPE=iso88591
@@ -104,8 +106,8 @@ fi
 
 # JPDA debugger  is arranged in catalina.sh
 if [ -z "$JPDA_ADDRESS" ] ; then
-  echo "Java major version=$JAVA_MAJOR"
-  if [ "$JAVA_MAJOR" -gt 8 ] ; then
+  echo "Java major version=$JAVA_MAJOR_VERSION"
+  if [ "$JAVA_MAJOR_VERSION" -gt 8 ] ; then
     export JPDA_ADDRESS="*:8000"
   else
     export JPDA_ADDRESS=8000
@@ -168,6 +170,20 @@ fi
 if [ -z ${JASPER_CHECK_INTERVAL+x} ]; then
   export JASPER_CHECK_INTERVAL=300
 fi
+
+# Executor used by the HTTP connector: 'tomcat-virtual-thread-executor' (only declared on java >= 21) or 'tomcatThreadPool'
+if [ -z ${TOMCAT_EXECUTOR+x} ]; then
+  if [ "$JAVA_MAJOR_VERSION" -ge 21 ] 2>/dev/null; then
+    export TOMCAT_EXECUTOR=tomcat-virtual-thread-executor
+  else
+    export TOMCAT_EXECUTOR=tomcatThreadPool
+  fi
+fi
+if [ "$TOMCAT_EXECUTOR" = "tomcat-virtual-thread-executor" ] && ! [ "$JAVA_MAJOR_VERSION" -ge 21 ] 2>/dev/null; then
+  echo "WARNING: TOMCAT_EXECUTOR=$TOMCAT_EXECUTOR requires java 21+, but java is $JAVA_MAJOR_VERSION. Falling back to tomcatThreadPool" >&2
+  export TOMCAT_EXECUTOR=tomcatThreadPool
+fi
+echo "Using executor $TOMCAT_EXECUTOR"
 
 if [ -z ${SCHEME+x} ]; then
   echo "No SCHEME set, setting to http"

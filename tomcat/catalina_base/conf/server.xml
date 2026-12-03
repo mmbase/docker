@@ -1,12 +1,19 @@
 <Server port="8004" shutdown="SHUTDOWN" >
   <Service name="Catalina">
 
-    <!-- THREAD POOL -->
+    <!-- Platform thread pool, works on every java version -->
+    <Executor name="tomcatThreadPool" namePrefix="catalina-exec-"
+              className="org.apache.catalina.core.StandardThreadExecutor"
+              maxThreads="${TOMCAT_MAX_THREADS}"
+              minSpareThreads="2"
+              daemon="true" />
 
+    <!-- Replaced by a virtual thread executor (tomcat-virtual-thread-executor) at build time if java >= 21 -->
+    <!--VIRTUAL THREAD EXECUTOR-->
 
     <Connector port="8080"
                protocol="HTTP/1.1"
-               executor="tomcatThreadPool"
+               executor="${TOMCAT_EXECUTOR}"
                connectionTimeout="${TOMCAT_CONNECTION_TIMEOUT}"
                asyncTimeout="${TOMCAT_ASYNC_TIMEOUT}"
                acceptCount="${TOMCAT_ACCEPT_COUNT}"

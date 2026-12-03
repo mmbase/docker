@@ -3,7 +3,7 @@
 .PHONY: explore build
 #JV?=8u472-b08-jdk-noble
 #VERSION?=latest-jdk8
-JV?=25.0.1_8-jdk-noble
+JV?=25.0.5.1_2-jdk-noble
 MAJOR?=25
 TAG?=latest-jdk${MAJOR}
 # REGISTRY is passed as a build argument when using 'build' target. Default it is ghcr.io/ in the images

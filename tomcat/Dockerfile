@@ -41,16 +41,21 @@ COPY --parents clustering sed /tmp/
 
 
 
-RUN if [ "$JAVA_MAJOR" -ge "9" ] ; then \
+# Determine the java major version from the JVM itself, so this doesn't depend on the JAVA_MAJOR build arg being passed.
+# The virtual thread executor can only be declared on java >= 21 (it fails to start otherwise). Which executor is
+# actually used is decided at runtime via TOMCAT_EXECUTOR (see setenv.sh).
+RUN set -e; \
+    JV=$(java -version 2>&1 | awk -F[\".] '/version/ {print ($2 == 1 ? $3 : $2)}'); \
+    echo "Java major version: ${JV}"; \
+    if [ "$JV" -ge "9" ] ; then \
        echo "Downloading activation for java 9 or higher" && \
-       curl https://repo1.maven.org/maven2/com/sun/activation/javax.activation/${JAVA_ACTIVATION}/javax.activation-${JAVA_ACTIVATION}.jar -o ${CATALINA_HOME}/lib/javax.activation-${JAVA_ACTIVATION}.jar ; \
+       curl -sf https://repo1.maven.org/maven2/com/sun/activation/javax.activation/${JAVA_ACTIVATION}/javax.activation-${JAVA_ACTIVATION}.jar -o ${CATALINA_HOME}/lib/javax.activation-${JAVA_ACTIVATION}.jar ; \
     else \
        echo "No need for activation"; \
     fi; \
-    if [ "$JAVA_MAJOR" -ge "21" ] ; then \
+    if [ "$JV" -ge "21" ] ; then \
+       echo "Declaring virtual thread executor" && \
        sed -E -i -f /tmp/sed/executor-virtual-threads.sed  ${CATALINA_BASE}/conf/server.xml ; \
-    else \
-      sed -E -i -f /tmp/sed/executor.sed  ${CATALINA_BASE}/conf/server.xml ; \
     fi
 
 
