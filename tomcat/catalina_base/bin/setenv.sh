@@ -159,6 +159,16 @@ if [ -z ${TOMCAT_ACCEPT_COUNT+x} ]; then
   export TOMCAT_ACCEPT_COUNT=100
 fi
 
+# Jasper (conf/web.xml). development=true makes Jasper check JSPs for modification on requests (every
+# modificationTestInterval seconds), under a lock per JSP. In production only a background check every
+# JASPER_CHECK_INTERVAL seconds (0: never recompile).
+if [ -z ${JASPER_DEVELOPMENT+x} ]; then
+  export JASPER_DEVELOPMENT=false
+fi
+if [ -z ${JASPER_CHECK_INTERVAL+x} ]; then
+  export JASPER_CHECK_INTERVAL=300
+fi
+
 if [ -z ${SCHEME+x} ]; then
   echo "No SCHEME set, setting to http"
   export SCHEME="http"
