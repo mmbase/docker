@@ -66,8 +66,16 @@ fi
 # JMX
 JMX_PORT=$(${CATALINA_BASE}/bin/jmx.sh)
 
+# JMX has no authentication, so on default it listens on the loopback interface only: reachable with
+# 'kubectl port-forward' or from inside the container, but not from other containers in the same network.
+# A port published with 'docker run -p' connects to the container's own address, so for that set JMX_HOST=0.0.0.0
+# (and publish it on 127.0.0.1 of the host only).
+if [ -z "$JMX_HOST" ] ; then
+  JMX_HOST=127.0.0.1
+fi
+
 # jmx settings
-export CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote=true -Dcom.sun.management.jmxremote.port=$JMX_PORT -Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.local.only=false -Djava.rmi.server.hostname=localhost -Duser.country=NL -Duser.timezone=Europe/Amsterdam"
+export CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote=true -Dcom.sun.management.jmxremote.host=$JMX_HOST -Dcom.sun.management.jmxremote.port=$JMX_PORT -Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.local.only=false -Djava.rmi.server.hostname=localhost -Duser.country=NL -Duser.timezone=Europe/Amsterdam"
 
 # crash logging
 export CATALINA_OPTS="$CATALINA_OPTS -XX:ErrorFile=${CATALINA_LOGS}/hs_err_pid%p.log"
