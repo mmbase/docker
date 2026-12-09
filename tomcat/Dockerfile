@@ -143,11 +143,11 @@ ONBUILD RUN (\
      rm WEB-INF/data -rf && \
      ln -s /data WEB-INF/data && \
      rm /tmp/app.war &&\
-     if [ "$CLUSTERING" == "true" ] ; then  \
+     if [ "$CLUSTERING" = "true" ] ; then  \
          sed -E -i -f /tmp/sed/add-cluster.sed  ${CATALINA_BASE}/conf/server.xml && \
-         if [ "$COPY_TESTS" == "true" ] ; then cp /tmp/clustering/test-clustering.jspx .; fi ; \
+         if [ "$COPY_TESTS" = "true" ] ; then cp /tmp/clustering/test-clustering.jspx .; fi ; \
      fi && \
-     if [ "$AJP" == "true" ] ; then  \
+     if [ "$AJP" = "true" ] ; then  \
          sed -E -i -f /tmp/sed/add-ajp.sed  ${CATALINA_BASE}/conf/server.xml ; \
      fi && \
      rm -rf /tmp/* \
@@ -161,7 +161,7 @@ ONBUILD RUN apt-get update && apt-get -y upgrade && \
   apt-get clean && rm -rf /var/lib/apt/lists/* && \
   ( if [ "$JARS_TO_SCAN" != 'UNSET' ] ; then sed -E -i "s|^(tomcat.util.scan.StandardJarScanFilter.jarsToScan[ \t]*=)(.*)$|\1${JARS_TO_SCAN}|g"   ${CATALINA_BASE}/conf/catalina.properties ; fi ) && \
   (echo "${NAME} version=${PROJECT_VERSION}") >> /DOCKER.BUILD && \
-  (echo -e "${NAME} git version=${CI_COMMIT_SHA}\t${CI_COMMIT_REF_NAME}\t${CI_COMMIT_TIMESTAMP}\t${CI_COMMIT_TITLE}") >> /DOCKER.BUILD && \
+  (printf '%s git version=%s\t%s\t%s\t%s\n' "${NAME}" "${CI_COMMIT_SHA}" "${CI_COMMIT_REF_NAME}" "${CI_COMMIT_TIMESTAMP}" "${CI_COMMIT_TITLE}") >> /DOCKER.BUILD && \
   (echo -n "${NAME} build time=" ; date -Iseconds) >> /DOCKER.BUILD
 
 

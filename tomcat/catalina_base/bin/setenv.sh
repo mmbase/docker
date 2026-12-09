@@ -66,6 +66,14 @@ fi
 # JMX
 JMX_PORT=$(${CATALINA_BASE}/bin/jmx.sh)
 
+# JMX has no authentication, so on default it listens on the loopback interface only: reachable with
+# 'kubectl port-forward' or from inside the container, but not from other containers in the same network.
+# A port published with 'docker run -p' connects to the container's own address, so for that set JMX_HOST=0.0.0.0
+# (and publish it on 127.0.0.1 of the host only).
+if [ -z "$JMX_HOST" ] ; then
+  JMX_HOST=127.0.0.1
+fi
+
 # jmx settings
 # JMX is unauthenticated, so it only listens on localhost (reachable via 'oc port-forward' and from inside the container, e.g. with 'jcmd').
 # Set JMX_HOST=0.0.0.0 to make it reachable from elsewhere (e.g. a docker port mapping).
