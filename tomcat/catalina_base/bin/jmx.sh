@@ -16,6 +16,11 @@ if [ "$?" -eq "0"  ] ; then
   JMX_PORT=$((JMX_PORT + 200))
 fi
 
+POD_NAME=${POD_NAME:-$(hostname)}
 POD_NUMBER=${POD_NAME##*-}
+# outside kubernetes (e.g. plain docker, where the hostname is the container id) there may be no pod number
+case "$POD_NUMBER" in
+  ''|*[!0-9]*) POD_NUMBER=0 ;;
+esac
 JMX_PORT=$((JMX_PORT + POD_NUMBER))
 echo $JMX_PORT

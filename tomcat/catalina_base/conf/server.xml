@@ -39,7 +39,7 @@
       <Valve
             className="org.apache.catalina.valves.AccessLogValve"
             directory="logs"  prefix="catalina_access_log" suffix=".txt"
-            pattern='%h %S %l %u %t "%r" %s %b' />
+            pattern='%h %S %l %u %t "%r" %s %b %{ms}T %I' />
         <Host
             xmlValidation="false"
             xmlNamespaceAware="false"
