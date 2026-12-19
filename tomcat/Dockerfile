@@ -127,10 +127,13 @@ ONBUILD ARG CI_COMMIT_SHA
 ONBUILD ARG CI_COMMIT_TITLE
 ONBUILD ARG CI_COMMIT_TIMESTAMP
 
-ONBUILD ADD target/*${PROJECT_VERSION}.war /tmp/app.war
-
-ONBUILD RUN (\
-     ls -lag /tmp/app.war && \
+# The war is bind mounted (not ADD-ed), so that it is not in a layer of the image too: only the unpacked
+# application is. With ADD, the war was in the image twice (packed and unpacked), which made every push about
+# twice as large. Mounted outside /tmp, because of the 'rm -rf /tmp/*' below. Needs BuildKit (or kaniko >= 1.28).
+ONBUILD RUN --mount=type=bind,source=target,target=/build/target (\
+     wars=$(ls /build/target/*${PROJECT_VERSION}.war) && \
+     if [ $(echo "$wars" | wc -l) -ne 1 ] ; then echo "Expected exactly one war for ${PROJECT_VERSION} in target/: $wars" ; exit 1 ; fi && \
+     ls -lag "$wars" && \
      if [ -z "$CONTEXT" ] ; then \
         CONTEXT=ROOT; \
      fi && \
@@ -138,11 +141,10 @@ ONBUILD RUN (\
      mkdir -p ${CONTEXT} && \
      chmod 755 ${CONTEXT} && \
      cd ${CONTEXT} && \
-     unzip -q /tmp/app.war && \
+     unzip -q "$wars" && \
      mv WEB-INF/data/* /data/ 2>/dev/null ; \
      rm WEB-INF/data -rf && \
      ln -s /data WEB-INF/data && \
-     rm /tmp/app.war &&\
      if [ "$CLUSTERING" = "true" ] ; then  \
          sed -E -i -f /tmp/sed/add-cluster.sed  ${CATALINA_BASE}/conf/server.xml && \
          if [ "$COPY_TESTS" = "true" ] ; then cp /tmp/clustering/test-clustering.jspx .; fi ; \
