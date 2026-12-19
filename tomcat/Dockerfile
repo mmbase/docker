@@ -20,8 +20,11 @@ ENV CATALINA_HOME=/tomcat
 
 #ENV org.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.Digester$EnvironmentPropertySource.
 
+# /usr/bin/pebble (Canonical's service manager, a Go binary) comes with the ubuntu base image, but isn't used:
+# tomcat is started by its own scripts. Removed, so that it doesn't bring CVEs of Go (e.g. CVE-2026-97044) into the image.
 RUN apt-get update && apt-get -y upgrade && apt-get -y install inotify-tools unzip apache2-utils psmisc curl && \
-    apt-get clean && rm -rf /var/cache/apt/lists
+    apt-get clean && rm -rf /var/cache/apt/lists && \
+    rm -rf /usr/bin/pebble /var/lib/pebble
 
 # We want to split off catalina base, default it's catalina_home
 ADD catalina_base ${CATALINA_BASE}/
